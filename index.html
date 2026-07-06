@@ -32,6 +32,7 @@
             padding-bottom: 40px;
         }
 
+        /* Navbar e Botão Sobre */
         .navbar {
             background-color: var(--primary);
             color: white;
@@ -40,6 +41,31 @@
             justify-content: space-between;
             align-items: center;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn-sobre {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-sobre:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: white;
+        }
+
+        @media (max-width: 600px) {
+            .hide-mobile { display: none; }
+            .navbar { padding: 1rem; }
         }
 
         .container {
@@ -262,18 +288,32 @@
         .modal-header.miss { color: var(--danger); }
         .modal-text { color: #334155; margin-bottom: 1.5rem; font-size: 1.05rem; line-height: 1.6; }
 
-        /* Resultados */
+        /* Créditos e Relatórios */
         .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
         .metric-card { background: #f1f5f9; padding: 1.5rem; border-radius: 8px; text-align: center; }
         .metric-card h4 { font-size: 0.9rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; }
         .metric-card p { font-size: 2.2rem; font-weight: bold; color: var(--primary); margin-top: 0.5rem; }
+        
+        .credits-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+        }
+        .credits-box p { margin-bottom: 0.5rem; font-size: 0.95rem; }
     </style>
 </head>
 <body>
 
     <nav class="navbar">
         <h1>🛡️ ShieldEdu</h1>
-        <div>Módulo Profissional - Cibersegurança</div>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <span class="hide-mobile" style="color: #cbd5e1; font-size: 0.95rem;">Módulo Profissional - Cibersegurança</span>
+            <button class="btn-sobre" onclick="openCredits()">
+                ℹ️ Sobre
+            </button>
+        </div>
     </nav>
 
     <div class="container">
@@ -319,7 +359,6 @@
                 
                 <div class="url-box">
                     <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 10px;">❌ Exemplo Falso (Tentando se passar pelo Itaú)</p>
-                   <br>
                     <p class="url-falsa">
                         <span style="color: #64748b">https://</span><span style="color: #94a3b8">itau.</span><span class="falso-dominio">atualizacao-cadastral.com</span><span style="color: #64748b">/seguranca</span>
                     </p>
@@ -445,6 +484,26 @@
         </div>
     </div>
 
+    <!-- ================= MODAL DE CRÉDITOS ================= -->
+    <div id="credits-overlay" class="overlay hidden">
+        <div class="modal">
+            <div class="modal-header">ℹ️ Sobre o Projeto</div>
+            <div class="modal-text">
+                <p>O <strong>ShieldEdu</strong> é um Objeto de Aprendizagem (OA) interativo desenvolvido para promover o letramento digital e a conscientização sobre cibersegurança.</p>
+                <p style="margin-top: 0.8rem;">Seu propósito é simular situações reais do cotidiano virtual, ajudando os estudantes a reconhecerem táticas de engenharia social, URLs fraudulentas e ameaças digitais de forma prática e segura, alinhado ao desenvolvimento do pensamento crítico exigido pela Cultura Digital.</p>
+                
+                <div class="credits-box">
+                    <p><strong>Disciplina:</strong> Desenvolvimento de Objetos de Aprendizagem</p>
+                    <p><strong>Professor:</strong> Marcelo Augusto Rauh Schmitt</p>
+                    <p><strong>Mestrando / Desenvolvedor:</strong> Jonison Almeida dos Santos</p>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 2rem;">
+                <button class="btn" onclick="closeCredits()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const questionBank = {
             url: [
@@ -534,7 +593,7 @@
             document.getElementById('screen-game').classList.add('hidden');
             document.getElementById('screen-result').classList.add('hidden');
             document.getElementById(screenId).classList.remove('hidden');
-            window.scrollTo(0, 0); // Rola a página para o topo ao trocar de tela
+            window.scrollTo(0, 0);
         }
 
         // Sistema de Seleção Estratificada
@@ -546,10 +605,9 @@
                 pickRandom(questionBank.legitimate)
             ];
             
-            // Adiciona um 5º caso aleatório legítimo para testar falsos positivos
             let secondLegit = questionBank.legitimate.filter(q => !selected.includes(q));
             if(secondLegit.length > 0) selected.push(pickRandom(secondLegit));
-            else selected.push(pickRandom(questionBank.legitimate)); // Fallback
+            else selected.push(pickRandom(questionBank.legitimate));
             
             return selected.sort(() => Math.random() - 0.5);
         }
@@ -558,7 +616,7 @@
             return arr[Math.floor(Math.random() * arr.length)];
         }
 
-        /* --- Fluxo de Navegação --- */
+        /* --- Fluxo de Navegação e Modais Extras --- */
         function goHome() {
             document.getElementById('confirm-home-overlay').classList.add('hidden');
             showScreen('screen-intro');
@@ -570,6 +628,14 @@
 
         function cancelGoHome() {
             document.getElementById('confirm-home-overlay').classList.add('hidden');
+        }
+
+        function openCredits() {
+            document.getElementById('credits-overlay').classList.remove('hidden');
+        }
+
+        function closeCredits() {
+            document.getElementById('credits-overlay').classList.add('hidden');
         }
 
         /* --- Lógica do Jogo --- */
@@ -623,10 +689,10 @@
                 modalHeader.innerText = "🎯 Decisão Correta!";
             } else {
                 if (current.isPhishing) {
-                    health -= 30; // Prejuízo severo ao cair em golpe
+                    health -= 30;
                     modalHeader.innerText = "💥 Sistema Comprometido!";
                 } else {
-                    health -= 10; // Prejuízo leve ao bloquear email importante da escola/trabalho
+                    health -= 10;
                     modalHeader.innerText = "⚠️ Alarme Falso!";
                 }
                 modalHeader.className = "modal-header miss";
