@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShieldEdu - Simulador de Cibersegurança</title>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            padding-bottom: 40px;
+        }
+
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Botões */
+        .btn {
+            background-color: var(--accent);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn:hover { opacity: 0.9; transform: translateY(-2px); }
+        
+        .btn-back {
+            background-color: transparent;
+            color: var(--text-light);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        .btn-back:hover { background-color: #f1f5f9; color: var(--text); }
+
+        /* Módulo Teórico - Blocos Visuais */
+        .teoria-section {
+            margin: 3rem 0;
+            padding-top: 2rem;
+            border-top: 2px dashed var(--border);
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .info-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            transition: transform 0.3s;
+        }
+        .info-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+        .info-card .icon { font-size: 2.5rem; margin-bottom: 1rem; }
+        .info-card h4 { color: var(--primary); margin-bottom: 0.5rem; font-size: 1.1rem; }
+        .info-card p { font-size: 0.9rem; color: var(--text-light); }
+
+        /* Animação - Como ler uma URL */
+        .url-box {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            color: #cbd5e1;
+            font-family: monospace;
+            font-size: 1.1rem;
+            text-align: center;
+            overflow-x: auto;
+        }
+
+        .url-legitima .dominio { color: #10b981; font-weight: bold; font-size: 1.3rem; }
+        .url-falsa .falso-dominio { color: #ef4444; font-weight: bold; font-size: 1.3rem; position: relative; }
+        
+        .url-falsa .falso-dominio::after {
+            content: "O PERIGO MORA AQUI!";
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ef4444;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: sans-serif;
+            white-space: nowrap;
+            animation: piscar 1.5s infinite;
+        }
+
+        @keyframes piscar {
+            0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+            50% { opacity: 0.7; transform: translateX(-50%) scale(1.05); }
+        }
+
+        /* Anatomia do Golpe (Hotspots) */
+        .anatomia-box {
+            background: #f8fafc;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .hotspot {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px dashed var(--danger);
+            padding: 2px 6px;
+            border-radius: 4px;
+            cursor: help;
+            font-weight: bold;
+            color: #b91c1c;
+            position: relative;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+
+        .hotspot:hover { background: rgba(239, 68, 68, 0.3); border-style: solid; }
+
+        .hotspot:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 135%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            width: 260px;
+            font-size: 0.85rem;
+            font-weight: normal;
+            z-index: 10;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            line-height: 1.4;
+        }
+        
+        .hotspot:hover::before {
+            content: "";
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 8px;
+            border-style: solid;
+            border-color: #0f172a transparent transparent transparent;
+        }
+
+        /* Interface do Jogo */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+        }
+
+        .health-bar-container {
+            width: 150px;
+            height: 16px;
+            background: #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+
+        .health-bar { height: 100%; width: 100%; background: var(--success); transition: width 0.4s, background-color 0.4s; }
+
+        /* Estilização do Email */
+        .email-client { border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .email-meta { background: #f8fafc; padding: 1.2rem; border-bottom: 1px solid var(--border); }
+        .email-body { background: white; padding: 2rem; min-height: 200px; font-size: 1.05rem; }
+        .email-attachment { margin-top: 1.5rem; padding: 1rem; background: #f1f5f9; border: 1px dashed var(--text-light); border-radius: 6px; display: inline-flex; gap: 10px; }
+
+        /* Botões de Ação */
+        .actions-panel { display: flex; gap: 1rem; margin-top: 1.5rem; }
+        .btn-action { flex: 1; padding: 1.2rem; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; transition: transform 0.1s; }
+        .btn-action:active { transform: scale(0.98); }
+        .btn-trust { background-color: #dcfce7; color: #14532d; border: 2px solid #bbf7d0; }
+        .btn-block { background-color: #fee2e2; color: #7f1d1d; border: 2px solid #fecaca; }
+
+        /* Modais */
+        .overlay { background: rgba(15, 23, 42, 0.85); position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center; padding: 1rem; z-index: 100; backdrop-filter: blur(4px); }
+        .modal { background: white; max-width: 550px; width: 100%; border-radius: 12px; padding: 2rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+        .modal-header { display: flex; align-items: center; gap: 12px; font-size: 1.5rem; font-weight: bold; margin-bottom: 1rem; }
+        .modal-header.hit { color: var(--success); }
+        .modal-header.miss { color: var(--danger); }
+        .modal-text { color: #334155; margin-bottom: 1.5rem; font-size: 1.05rem; line-height: 1.6; }
+
+        /* Resultados */
+        .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+        .metric-card { background: #f1f5f9; padding: 1.5rem; border-radius: 8px; text-align: center; }
+        .metric-card h4 { font-size: 0.9rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; }
+        .metric-card p { font-size: 2.2rem; font-weight: bold; color: var(--primary); margin-top: 0.5rem; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <h1>🛡️ ShieldEdu</h1>
+        <div>Módulo Profissional - Cibersegurança</div>
+    </nav>
+
+    <div class="container">
+        
+        <!-- ================= TELA 1: MATERIAL TEÓRICO INTERATIVO ================= -->
+        <div id="screen-intro" class="card">
+            <h2 style="font-size: 1.8rem; color: var(--primary);">Manual do Investigador Digital</h2>
+            <p style="color: var(--text-light); margin-top: 0.5rem; font-size: 1.1rem;">Antes de testar suas habilidades no simulador, estude as principais táticas usadas por cibercriminosos. O conhecimento é o seu melhor antivírus.</p>
+            
+            <div class="teoria-section">
+                <h3>🧠 O que é Engenharia Social?</h3>
+                <p style="margin-top: 0.5rem;">É a arte de manipular pessoas para que elas mesmas entreguem dados confidenciais ou instalem vírus. O golpista não invade o seu computador; ele "invade" a sua mente através de emoções fortes.</p>
+                
+                <div class="grid-cards">
+                    <div class="info-card">
+                        <div class="icon">⏰</div>
+                        <h4>Gatilho de Urgência</h4>
+                        <p>Obrigam você a agir rápido por medo. Ex: "Sua conta será cancelada em 1h!" ou "Você foi multado!". A pressa bloqueia o pensamento crítico.</p>
+                    </div>
+                    <div class="info-card">
+                        <div class="icon">🎁</div>
+                        <h4>Gatilho de Ganância</h4>
+                        <p>Ofertas boas demais para ser verdade. Ex: "Você ganhou o iPhone 15, clique para resgatar!". Exploram a curiosidade e o desejo.</p>
+                    </div>
+                    <div class="info-card">
+                        <div class="icon">👔</div>
+                        <h4>Gatilho de Autoridade</h4>
+                        <p>Fingem ser chefes, diretores da escola, polícia civil ou receita federal. Usam o medo da autoridade para evitar questionamentos.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="teoria-section">
+                <h3>🔍 Como Ler uma URL (O segredo para não ser hackeado)</h3>
+                <p style="margin-top: 0.5rem;">A maioria dos ataques ocorre porque o usuário não sabe identificar o <strong>DOMÍNIO PRINCIPAL</strong> de um link. A regra de ouro é: leia a URL de trás para frente, ignorando o que vem depois da primeira barra (/). O domínio verdadeiro é a última palavra antes do ".com" ou ".com.br".</p>
+                
+                <div class="url-box">
+                    <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 10px;">✅ Exemplo Legítimo (O domínio é o Google)</p>
+                    <p class="url-legitima">
+                        <span style="color: #64748b">https://</span><span style="color: #94a3b8">suporte.</span><span class="dominio">google.com</span><span style="color: #64748b">/login</span>
+                    </p>
+                </div>
+                
+                <div class="url-box">
+                    <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 10px;">❌ Exemplo Falso (Tentando se passar pelo Itaú)</p>
+                   <br>
+                    <p class="url-falsa">
+                        <span style="color: #64748b">https://</span><span style="color: #94a3b8">itau.</span><span class="falso-dominio">atualizacao-cadastral.com</span><span style="color: #64748b">/seguranca</span>
+                    </p>
+                    <p style="font-size: 0.85rem; color: #cbd5e1; margin-top: 15px;">Note que o domínio real (dono do site) é "atualizacao-cadastral.com". O termo "itau" foi colocado apenas como um subdomínio falso para enganar os olhos.</p>
+                </div>
+            </div>
+
+            <div class="teoria-section">
+                <h3>🔬 Inspeção: Anatomia de um Golpe (Interativo)</h3>
+                <p style="margin-top: 0.5rem; margin-bottom: 1rem;">Passe o mouse (ou toque) nos blocos vermelhos abaixo para descobrir como os hackers estruturam um e-mail falso.</p>
+                
+                <div class="anatomia-box">
+                    <p><strong>De:</strong> suporte@<span class="hotspot" data-tooltip="Tática Typo-squatting: O 'I' maiúsculo é usado no lugar do 'l' minúsculo. O correto seria netflix.com, sem traços ou complementos.">netfIix-faturas.com</span></p>
+                    <p><strong>Assunto:</strong> <span class="hotspot" data-tooltip="Engenharia Social: Criar pânico (Bloqueio) e urgência (Imediato) para forçar você a agir sem pensar.">⚠️ Bloqueio Imediato da sua Conta</span></p>
+                    <hr style="margin: 1rem 0; border: none; border-top: 1px solid #cbd5e1;">
+                    <p>Prezado cliente, sua última mensalidade foi recusada pelo banco.</p>
+                    <p>Para evitar o cancelamento permanente, baixe o recibo e siga as instruções contidas no documento.</p>
+                    <br>
+                    <p>📁 Anexo: <span class="hotspot" data-tooltip="Malware: A extensão .exe significa 'Executável'. Recibos reais são PDFs (.pdf). Se você clicar nisso, instalará um vírus no seu PC.">recibo_fatura2026.exe</span></p>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 3rem; background: #f0fdf4; padding: 2rem; border-radius: 8px; border: 1px solid #bbf7d0;">
+                <h3 style="color: #166534; margin-bottom: 1rem;">Pronto para testar seus conhecimentos?</h3>
+                <button class="btn" style="font-size: 1.2rem; padding: 1rem 2rem;" onclick="startGame()">
+                    ▶️ Iniciar Simulador Prático
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= TELA 2: O JOGO / SIMULADOR ================= -->
+        <div id="screen-game" class="card hidden">
+            
+            <div class="game-header">
+                <button class="btn-back" onclick="confirmGoHome()">
+                    ⬅ Voltar ao Material Teórico
+                </button>
+                <span style="color: var(--text-light); font-size: 0.9rem;">Treinamento em Andamento...</span>
+            </div>
+
+            <div class="hud">
+                <div>Rodada: <span id="hud-round" style="color: var(--accent); font-size: 1.2rem;">1/5</span></div>
+                <div>Pontuação: <span id="hud-score" style="color: var(--primary); font-size: 1.2rem;">0</span></div>
+                <div>
+                    Integridade do Sistema:
+                    <div class="health-bar-container">
+                        <div id="hud-health" class="health-bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="email-client">
+                <div class="email-meta">
+                    <p style="margin-bottom: 5px;"><strong>Remetente:</strong> <span id="email-from" style="color: #0369a1;"></span></p>
+                    <p><strong>Assunto:</strong> <span id="email-subject" style="font-weight: bold;"></span></p>
+                </div>
+                <div class="email-body">
+                    <p id="email-content" style="white-space: pre-line;"></p>
+                    <div id="attachment-wrapper" class="hidden">
+                        <div class="email-attachment">
+                            <span style="font-size: 1.2rem;">📎</span>
+                            <strong id="email-attachment-name" style="color: #334155;"></strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions-panel">
+                <button class="btn-action btn-block" onclick="handleDecision(false)">
+                    🗑️ Bloquear Ameaça / Excluir
+                </button>
+                <button class="btn-action btn-trust" onclick="handleDecision(true)">
+                    ✅ Confiar (Acessar Link / Baixar)
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= TELA 3: RELATÓRIO FINAL ================= -->
+        <div id="screen-result" class="card hidden">
+            <h2 style="font-size: 2rem; color: var(--primary);">Relatório Final de Investigação</h2>
+            <p style="color: var(--text-light); margin-bottom: 2rem; font-size: 1.1rem;">Análise das suas decisões baseadas nas regras de Cibersegurança.</p>
+            
+            <div class="report-grid">
+                <div class="metric-card">
+                    <h4>Integridade Restante</h4>
+                    <p id="res-health">0%</p>
+                </div>
+                <div class="metric-card">
+                    <h4>Score Acadêmico</h4>
+                    <p id="res-score">0 pts</p>
+                </div>
+            </div>
+
+            <div id="feedback-final-box" style="padding: 1.5rem; border-radius: 8px; margin: 2rem 0; font-size: 1.1rem; line-height: 1.6;"></div>
+
+            <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+                <button class="btn-back" style="padding: 1rem 2rem;" onclick="goHome()">📖 Rever Teoria</button>
+                <button class="btn" style="padding: 1rem 2rem;" onclick="startGame()">🔄 Tentar Novamente</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modais de Interface -->
+    <div id="feedback-overlay" class="overlay hidden">
+        <div class="modal">
+            <div id="modal-header" class="modal-header"></div>
+            <p id="modal-text" class="modal-text"></p>
+            <div style="text-align: right; margin-top: 2rem;">
+                <button class="btn" onclick="closeFeedback()">Próximo Caso ➔</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirm-home-overlay" class="overlay hidden">
+        <div class="modal">
+            <div class="modal-header miss">⚠️ Atenção: Progresso será perdido</div>
+            <p class="modal-text">Você tem certeza que deseja abandonar a simulação atual e voltar para a teoria? Toda a pontuação desta rodada será zerada.</p>
+            <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem;">
+                <button class="btn-back" onclick="cancelGoHome()">Cancelar</button>
+                <button class="btn" style="background: var(--danger);" onclick="goHome()">Sim, abandonar rodada</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questionBank = {
+            url: [
+                {
+                    from: "suporte@netfIix-financeiro.com",
+                    subject: "Aviso de Faturamento Mal-sucedido",
+                    body: "A cobrança da sua mensalidade falhou. Atualize sua forma de pagamento nas próximas 24 horas usando o link seguro abaixo para não perder o acesso aos seus perfis.",
+                    hasAttachment: false,
+                    isPhishing: true,
+                    feedback: "O remetente utiliza uma letra 'I' maiúscula para imitar o 'l' minúsculo de Netflix (netfIix). Note que o domínio real da URL seria 'netflix-financeiro.com' (falso), e não 'netflix.com'."
+                },
+                {
+                    from: "verificacao@instagram.suporte-br.com",
+                    subject: "Solicitação de Selo de Verificação Disponível",
+                    body: "Parabéns! Seu perfil preenche os requisitos para o selo de verificação gratuito. Clique no link para realizar a autenticação e receber seu selo.",
+                    hasAttachment: false,
+                    isPhishing: true,
+                    feedback: "Atenção à anatomia da URL! O domínio principal aqui é 'suporte-br.com'. A palavra 'instagram' foi usada apenas como um subdomínio para tentar enganar seus olhos."
+                }
+            ],
+            urgency: [
+                {
+                    from: "notificacoes@gov-seguranca-digital.org",
+                    subject: "Mandado de Intimação Virtual em Aberto",
+                    body: "Consta em nosso sistema uma queixa formal contra seu CPF por crimes digitais. Acesse o portal da justiça imediatamente através do endereço abaixo para apresentar sua defesa, ou haverá bloqueio de bens.",
+                    hasAttachment: false,
+                    isPhishing: true,
+                    feedback: "Gatilho de Autoridade e Medo. Órgãos governamentais usam '.gov.br', não '.org'. O susto inicial de um 'bloqueio de bens' é a principal arma do golpista."
+                },
+                {
+                    from: "seguranca@bancobrasiI.com.br",
+                    subject: "Bloqueio preventivo de Chaves PIX",
+                    body: "Detectamos acessos simultâneos na sua conta. Suas movimentações via PIX serão desativadas em 1 hora caso você não confirme seu dispositivo no link abaixo.",
+                    hasAttachment: false,
+                    isPhishing: true,
+                    feedback: "Phishing clássico. Bancos não ameaçam bloquear PIX em 1 hora por e-mail. Adicionalmente, trocaram o 'l' de Brasil por um 'I' maiúsculo (brasiI)."
+                }
+            ],
+            attachment: [
+                {
+                    from: "gifts@discord-rewards.xyz",
+                    subject: "Você recebeu 3 Meses de Discord Nitro Grátis!",
+                    body: "Como parte da nossa campanha de fim de ano, você ganhou uma assinatura premium. Baixe o ativador no anexo desta mensagem para aplicar na sua conta.",
+                    hasAttachment: true,
+                    attachmentName: "nitro_setup_claim.exe",
+                    isPhishing: true,
+                    feedback: "Gatilho de Ganância! Brindes tentadores camuflam malwares. O anexo '.exe' é um arquivo executável, ou seja, um programa que vai instalar um vírus silencioso na sua máquina."
+                },
+                {
+                    from: "festa_turma2026@contato.net",
+                    subject: "Veja as fotos da resenha de ontem à noite!",
+                    body: "Gente, vejam o que aconteceu ontem no final da festa. Seguem todas as fotos compactadas no arquivo em anexo. Não espalhem!",
+                    hasAttachment: true,
+                    attachmentName: "fotos_vazadas_festa.zip",
+                    isPhishing: true,
+                    feedback: "Curiosidade social. Golpistas forjam situações do dia a dia (fotos de festas, fofocas) para induzir o clique em arquivos compactados (.zip) contendo Cavalos de Troia."
+                }
+            ],
+            legitimate: [
+                {
+                    from: "no-reply@classroom.google.com",
+                    subject: "Nova atividade postada: Avaliação Bimestral",
+                    body: "Olá, seu professor postou uma nova tarefa na sala de aula digital. Acesse sua conta institucional para verificar os prazos.",
+                    hasAttachment: false,
+                    isPhishing: false,
+                    feedback: "Ação Correta. Este é um e-mail autêntico. O domínio 'google.com' é oficial, não há pedido de senhas nem anexos suspeitos, apenas informações contextuais de rotina."
+                },
+                {
+                    from: "no-reply@spotify.com",
+                    subject: "Recibo de Renovação do Plano Universitário",
+                    body: "Agradecemos a assinatura. Seu plano estudantil foi renovado com sucesso. O recibo fiscal da transação está anexado.",
+                    hasAttachment: true,
+                    attachmentName: "recibo_fatura.pdf",
+                    isPhishing: false,
+                    feedback: "Ação Correta. É uma comunicação de faturamento oficial. O domínio está correto e o anexo é um PDF legítimo (formato seguro de leitura), sem ameaças."
+                }
+            ]
+        };
+
+        let score = 0;
+        let health = 100;
+        let roundIndex = 0;
+        let sessionQuestions = [];
+
+        function showScreen(screenId) {
+            document.getElementById('screen-intro').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById(screenId).classList.remove('hidden');
+            window.scrollTo(0, 0); // Rola a página para o topo ao trocar de tela
+        }
+
+        // Sistema de Seleção Estratificada
+        function generateBalancedSession() {
+            let selected = [
+                pickRandom(questionBank.url),
+                pickRandom(questionBank.urgency),
+                pickRandom(questionBank.attachment),
+                pickRandom(questionBank.legitimate)
+            ];
+            
+            // Adiciona um 5º caso aleatório legítimo para testar falsos positivos
+            let secondLegit = questionBank.legitimate.filter(q => !selected.includes(q));
+            if(secondLegit.length > 0) selected.push(pickRandom(secondLegit));
+            else selected.push(pickRandom(questionBank.legitimate)); // Fallback
+            
+            return selected.sort(() => Math.random() - 0.5);
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        /* --- Fluxo de Navegação --- */
+        function goHome() {
+            document.getElementById('confirm-home-overlay').classList.add('hidden');
+            showScreen('screen-intro');
+        }
+
+        function confirmGoHome() {
+            document.getElementById('confirm-home-overlay').classList.remove('hidden');
+        }
+
+        function cancelGoHome() {
+            document.getElementById('confirm-home-overlay').classList.add('hidden');
+        }
+
+        /* --- Lógica do Jogo --- */
+        function startGame() {
+            score = 0;
+            health = 100;
+            roundIndex = 0;
+            sessionQuestions = generateBalancedSession();
+            
+            updateHud();
+            loadScenario();
+            showScreen('screen-game');
+        }
+
+        function updateHud() {
+            document.getElementById('hud-round').innerText = `${roundIndex + 1}/5`;
+            document.getElementById('hud-score').innerText = score;
+            const healthBar = document.getElementById('hud-health');
+            healthBar.style.width = `${health}%`;
+            
+            if(health > 60) healthBar.style.backgroundColor = 'var(--success)';
+            else if(health > 30) healthBar.style.backgroundColor = 'var(--warning)';
+            else healthBar.style.backgroundColor = 'var(--danger)';
+        }
+
+        function loadScenario() {
+            const current = sessionQuestions[roundIndex];
+            document.getElementById('email-from').innerText = current.from;
+            document.getElementById('email-subject').innerText = current.subject;
+            document.getElementById('email-content').innerText = current.body;
+
+            const attachmentWrapper = document.getElementById('attachment-wrapper');
+            if (current.hasAttachment) {
+                attachmentWrapper.classList.remove('hidden');
+                document.getElementById('email-attachment-name').innerText = current.attachmentName;
+            } else {
+                attachmentWrapper.classList.add('hidden');
+            }
+        }
+
+        function handleDecision(userTrusted) {
+            const current = sessionQuestions[roundIndex];
+            const modalHeader = document.getElementById('modal-header');
+            const modalText = document.getElementById('modal-text');
+            
+            let isCorrect = (current.isPhishing && !userTrusted) || (!current.isPhishing && userTrusted);
+
+            if (isCorrect) {
+                score += 20;
+                modalHeader.className = "modal-header hit";
+                modalHeader.innerText = "🎯 Decisão Correta!";
+            } else {
+                if (current.isPhishing) {
+                    health -= 30; // Prejuízo severo ao cair em golpe
+                    modalHeader.innerText = "💥 Sistema Comprometido!";
+                } else {
+                    health -= 10; // Prejuízo leve ao bloquear email importante da escola/trabalho
+                    modalHeader.innerText = "⚠️ Alarme Falso!";
+                }
+                modalHeader.className = "modal-header miss";
+            }
+
+            if (health < 0) health = 0;
+
+            modalText.innerText = current.feedback;
+            document.getElementById('feedback-overlay').classList.remove('hidden');
+            updateHud();
+        }
+
+        function closeFeedback() {
+            document.getElementById('feedback-overlay').classList.add('hidden');
+            
+            if (health <= 0 || roundIndex >= 4) {
+                endGame();
+            } else {
+                roundIndex++;
+                updateHud();
+                loadScenario();
+            }
+        }
+
+        function endGame() {
+            showScreen('screen-result');
+            document.getElementById('res-health').innerText = `${health}%`;
+            document.getElementById('res-score').innerText = `${score} pts`;
+            
+            const finalBox = document.getElementById('feedback-final-box');
+            
+            if (health >= 80) {
+                finalBox.style.background = "#dcfce7";
+                finalBox.style.color = "#14532d";
+                finalBox.style.border = "1px solid #bbf7d0";
+                finalBox.innerHTML = "<strong>🏆 Perfil Especialista:</strong> Você demonstrou alto discernimento cibernético, reconhecendo minuciosamente ameaças estruturais. Está preparado para navegar de forma autônoma e segura!";
+            } else if (health >= 50) {
+                finalBox.style.background = "#fef3c7";
+                finalBox.style.color = "#78350f";
+                finalBox.style.border = "1px solid #fde68a";
+                finalBox.innerHTML = "<strong>⚡ Perfil de Atenção Moderada:</strong> Você possui boa intuição, mas acabou caindo em algumas armadilhas. Golpistas estão cada vez mais sofisticados, não deixe a pressa atrapalhar sua leitura dos remetentes.";
+            } else {
+                finalBox.style.background = "#fee2e2";
+                finalBox.style.color = "#7f1d1d";
+                finalBox.style.border = "1px solid #fecaca";
+                finalBox.innerHTML = "<strong>🚨 Perfil de Alta Vulnerabilidade:</strong> Suas decisões expuseram o dispositivo a riscos severos de roubo de credenciais. Volte ao material teórico e revise os gatilhos psicológicos e a leitura de URLs.";
+            }
+        }
+    </script>
+</body>
+</html>
